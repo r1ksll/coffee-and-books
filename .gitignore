@@ -1,0 +1,14 @@
+@"
+/vendor
+/node_modules
+/.env
+/storage
+/bootstrap/cache
+/public/hot
+/public/storage
+.DS_Store
+Homestead.json
+Homestead.yaml
+.env
+.phpunit.result.cache
+"@ | Out-File -FilePath .gitignore -Encoding utf8

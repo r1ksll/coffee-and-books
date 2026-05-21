@@ -1,0 +1,78 @@
+@extends('layouts.app')
+
+@section('content')
+<div class="container" style="padding: 100px 0;">
+    <h1 style="font-size: 2rem; margin-bottom: 30px;">{{ isset($event) ? 'Редактировать мероприятие' : 'Добавить мероприятие' }}</h1>
+    
+    <form action="{{ isset($event) ? route('admin.events.update', $event->id) : route('admin.events.store') }}" method="POST" style="max-width: 600px;">
+        @csrf
+        @if(isset($event)) @method('PUT') @endif
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Название *</label>
+            <input type="text" name="title" value="{{ old('title', $event->title ?? '') }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Slug (URL) *</label>
+            <input type="text" name="slug" value="{{ old('slug', $event->slug ?? '') }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Описание</label>
+            <textarea name="description" rows="5" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">{{ old('description', $event->description ?? '') }}</textarea>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Дата *</label>
+            <input type="date" name="date" value="{{ old('date', isset($event) ? \Carbon\Carbon::parse($event->date)->format('Y-m-d') : '') }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Время *</label>
+            <input type="time" name="time" value="{{ old('time', $event->time ?? '') }}" required style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Место проведения</label>
+            <input type="text" name="location" value="{{ old('location', $event->location ?? '') }}" placeholder="Ижевск, Пушкинская, 202" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: block; margin-bottom: 8px;">Ссылка на картинку</label>
+            <input type="text" name="image" id="image_url" value="{{ old('image', $event->image ?? '') }}" placeholder="/images/название.jpg" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px;">
+            
+            <div id="image_preview" style="margin-top: 15px; {{ isset($event) && $event->image ? '' : 'display: none;' }}">
+                <p style="margin-bottom: 5px;">Предпросмотр:</p>
+                <img id="preview_img" src="{{ isset($event) && $event->image ? $event->image : '' }}" style="max-width: 200px; border-radius: 8px; border: 1px solid #ddd;">
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label style="display: flex; align-items: center; gap: 10px;">
+                <input type="checkbox" name="is_active" value="1" {{ (isset($event) && $event->is_active) ? 'checked' : 'checked' }}>
+                <span>Активно</span>
+            </label>
+        </div>
+        
+        <button type="submit" style="background: #111; color: white; padding: 12px 24px; border: none; border-radius: 40px; cursor: pointer;">Сохранить</button>
+        <a href="/admin/events" style="margin-left: 10px; padding: 12px 24px; border: 1px solid #ddd; border-radius: 40px; text-decoration: none; color: #666;">Отмена</a>
+    </form>
+</div>
+
+<script>
+    const imageInput = document.getElementById('image_url');
+    const previewDiv = document.getElementById('image_preview');
+    const previewImg = document.getElementById('preview_img');
+    
+    imageInput.addEventListener('input', function() {
+        const url = this.value.trim();
+        if (url) {
+            previewImg.src = url;
+            previewDiv.style.display = 'block';
+        } else {
+            previewDiv.style.display = 'none';
+        }
+    });
+</script>
+@endsection
